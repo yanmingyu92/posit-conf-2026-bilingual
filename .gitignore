@@ -26,3 +26,6 @@ __pycache__/
 .Thumbs.db
 .DS_Store
 /PROMOTION.md
+
+# Temporary worktree used by deploy.sh
+/.deploy-worktree/

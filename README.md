@@ -6,7 +6,9 @@ A bilingual (English / 中文) book for R users moving from analysis to delivery
 plus companion practice labs and a curated posit::conf (2024–2026) materials archive.
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22832959.svg)](https://doi.org/10.5281/zenodo.22832959)
-[![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-sa/4.0/) [![Render and deploy](https://github.com/yanmingyu92/posit-conf-2026-bilingual/actions/workflows/quarto-gh-pages.yml/badge.svg)](https://github.com/yanmingyu92/posit-conf-2026-bilingual/actions/workflows/quarto-gh-pages.yml) [![Made with Quarto](https://img.shields.io/badge/Made%20with-Quarto-blue.svg)](https://quarto.org/)
+[![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-sa/4.0/) [![Made with Quarto](https://img.shields.io/badge/Made%20with-Quarto-blue.svg)](https://quarto.org/)
+
+> Deploys are run locally with `./deploy.sh` (GitHub Actions is locked for billing on this account). See [Deploy](#deploy).
 
 ## Read the book
 
@@ -48,7 +50,7 @@ errors verified, API/IDE-dependent examples explicitly bounded). See
 - **`curriculum/`** — the underlying course matrix: 5-domain × 3-level competency map, learner personas, module blueprints (start with `curriculum/MATRIX.md`).
 - **`content/en/` + [ARCHIVE-CATALOG.md](ARCHIVE-CATALOG.md)** — the posit::conf (2024–2026) workshop archive the book draws on: 2026 materials mirrored, prior years cataloged.
 - **`translations/zh/`** — Chinese translation layer for the archive (learning plan, glossary, per-module translations; in progress).
-- **`website/`** — the Quarto hub site tying these together, auto-deployed to GitHub Pages.
+- **`website/`** — the Quarto hub site tying these together, deployed to GitHub Pages from the `gh-pages` branch (see [Deploy](#deploy)).
 
 ## Cite this book
 
@@ -88,14 +90,35 @@ errors verified, API/IDE-dependent examples explicitly bounded). See
 ```bash
 python scripts/build_training_download.py   # companion-lab download ZIP
 quarto render book                          # Chinese edition
-quarto render book-en                       # English edition
 quarto render website                       # hub site
+quarto render book-en                       # English edition
 ```
 
-Generated HTML stays outside version control; pushing to `main` triggers the GitHub
-Actions rebuild and deploy. For code QA, `QA_BOOK_DIR` / `QA_EVIDENCE_DIR` select the
-edition and evidence directory (defaults: Chinese edition; use `QA_BOOK_DIR=book-en`
-for English). See [CONTRIBUTING.md](CONTRIBUTING.md) for the full QA pipeline.
+Generated HTML stays outside version control. For code QA, `QA_BOOK_DIR` /
+`QA_EVIDENCE_DIR` select the edition and evidence directory (defaults: Chinese
+edition; use `QA_BOOK_DIR=book-en` for English). See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the full QA pipeline.
+
+### Deploy
+
+GitHub Actions is locked for billing on this account, so the
+"Render Quarto site and deploy to GitHub Pages" workflow cannot run and
+deploys are now run locally. After your content change is merged to `main`,
+render and publish the site from a machine with
+[Quarto](https://quarto.org/docs/download/) installed (no R is needed):
+
+```bash
+./deploy.sh --dry-run   # render only; check website/_site in a browser
+./deploy.sh             # render and publish to the gh-pages branch
+```
+
+`deploy.sh` rebuilds the download ZIP, renders the hub site and both book
+editions, nests them into one site (`website/` at the root, `book/` at
+`/book/`, `book-en/` at `/book/en/`) and force-pushes the result as a single
+commit to `gh-pages`. GitHub Pages is set to **Deploy from a branch** on
+`gh-pages` (`/`); its built-in `pages-build-deployment` workflow still runs
+under the billing lock and publishes the site a minute or two later.
+Rendered output goes to `gh-pages` only — never commit it to `main`.
 
 ## License & attribution
 
