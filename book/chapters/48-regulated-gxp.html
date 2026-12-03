@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="面向已有 R 基础的分析人员，以交付任务串联分析、可视化、应用与软件工程，并提供临床研究和制药领域的阅读路径。">
+
+<title>4.8 受监管环境 · R in GxP Environments – 现代 R 进阶</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../further-reading.html" rel="next">
+<link href="../chapters/47-clinical-reporting.html" rel="prev">
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-01a495efc5497ac6e3f5457e7ed18e65.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "没有结果",
+    "search-matching-documents-text": "匹配的文档",
+    "search-copy-link-title": "复制搜索链接",
+    "search-hide-matches-text": "隐藏其它匹配结果",
+    "search-more-match-text": "更多匹配结果",
+    "search-more-matches-text": "更多匹配结果",
+    "search-clear-button-title": "清除",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "提交",
+    "search-label": "搜索"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../assets/book.css">
+<meta property="og:title" content="4.8 受监管环境 · R in GxP Environments – 现代 R 进阶">
+<meta property="og:description" content="面向已有 R 基础的分析人员，以交付任务串联分析、可视化、应用与软件工程，并提供临床研究和制药领域的阅读路径。">
+<meta property="og:image" content="https://yanmingyu92.github.io/posit-conf-2026-bilingual/book/assets/cover.png">
+<meta property="og:site_name" content="现代 R 进阶">
+<meta name="twitter:title" content="4.8 受监管环境 · R in GxP Environments – 现代 R 进阶">
+<meta name="twitter:description" content="面向已有 R 基础的分析人员，以交付任务串联分析、可视化、应用与软件工程，并提供临床研究和制药领域的阅读路径。">
+<meta name="twitter:image" content="https://yanmingyu92.github.io/posit-conf-2026-bilingual/book/assets/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">跳至主要内容</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="工具栏">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="路径"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../unit-4.html">Unit 4 · AI 与领域应用</a></li><li class="breadcrumb-item"><a href="../chapters/48-regulated-gxp.html"><span class="chapter-title">4.8 受监管环境 · R in GxP Environments</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="搜索" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="网站">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">现代 R 进阶</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/yanmingyu92/posit-conf-2026-bilingual" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="搜索"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">扉页</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">前言</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reading-guide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">阅读与学习指南</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../companion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">配套训练与实践</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Unit 1 · 复杂分析</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="展开或折叠此栏: Unit 1 · 复杂分析">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-functions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.1 写函数 · Writing Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-iteration.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.2 迭代 · Iteration with purrr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-efficient-code.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.3 效率 · Efficient Code</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-json-apis.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.4 JSON 与 API · JSON Data and APIs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-web-scraping.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.5 网页抓取 · Web Scraping</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/16-great-tables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.6 出版级表格 · Great Tables with gt</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/17-alt-geoms.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.7 非标准几何 · Non-Standard Geometries</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/18-styled-plots.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.8 专业图表 · Professionally Styled Plots</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Unit 2 · 专业交付物</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="展开或折叠此栏: Unit 2 · 专业交付物">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/21-interactive-graphics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1 交互图形 · Interactive Graphics with plotly</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/22-animation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.2 动画 · Animation with gganimate</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/23-dashboards-static.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Quarto 静态仪表盘 · Static Quarto Dashboards</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/24-dashboards-dynamic.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 Quarto 动态仪表盘 · Dynamic Quarto Dashboards</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/25-maps-leaflet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.5 地图 · Web Maps with leaflet</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/26-ggplot-extensions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.6 ggplot 扩展生态 · ggplot Extensions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/27-shiny-reactive.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.7 Shiny 响应式设计 · Shiny Reactive Design</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/28-pub-ready-reports.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.8 出版级报告 · Publication-Ready Reports</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Unit 3 · 包开发</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="展开或折叠此栏: Unit 3 · 包开发">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/31-pkg-structure.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.1 R 包结构 · Package Structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/32-unit-testing.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2 单元测试 · Unit Testing with testthat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/33-debugging.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 调试 · Debugging Strategies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/34-code-speed.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 代码性能 · Code Speed &amp; Benchmarking</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Unit 4 · AI 与领域应用</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="展开或折叠此栏: Unit 4 · AI 与领域应用">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/41-llm-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.1 LLM 编程基础（ellmer） · Programming with LLMs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/42-structured-output.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 结构化输出与评测 · Structured Output &amp; Evals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/43-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 智能体与工具调用 · Agents and Tool Calling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/44-skills.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4 智能体技能包工程化 · Packaging Agent Know-How</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/45-rag-mcp.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.5 RAG 与 MCP · Retrieval and Tool Protocols</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/46-shinychat.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.6 数据对话应用 · shinychat &amp; querychat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/47-clinical-reporting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.7 临床报告 · Clinical Reporting with pharmaverse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/48-regulated-gxp.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">4.8 受监管环境 · R in GxP Environments</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Appendix · 附录</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../further-reading.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">延伸阅读 · 从会用到理解</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-1-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-1-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-2-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-2-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-3-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-3-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-4-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-4-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../acknowledgments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">署名、来源与致谢</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目录</h2>
+   
+  <ul>
+  <li><a href="#受监管环境-r-in-gxp-environments" id="toc-受监管环境-r-in-gxp-environments" class="nav-link active" data-scroll-target="#受监管环境-r-in-gxp-environments">4.8 受监管环境 · R in GxP Environments</a>
+  <ul class="collapse">
+  <li><a href="#本章目标" id="toc-本章目标" class="nav-link" data-scroll-target="#本章目标">本章目标</a></li>
+  <li><a href="#前置自测5-分钟" id="toc-前置自测5-分钟" class="nav-link" data-scroll-target="#前置自测5-分钟">前置自测（≤5 分钟）</a></li>
+  <li><a href="#gxp-监管的是什么证据不是工具" id="toc-gxp-监管的是什么证据不是工具" class="nav-link" data-scroll-target="#gxp-监管的是什么证据不是工具">1. GxP 监管的是什么：证据，不是工具</a></li>
+  <li><a href="#基于风险的验证不是所有包生而平等" id="toc-基于风险的验证不是所有包生而平等" class="nav-link" data-scroll-target="#基于风险的验证不是所有包生而平等">2. 基于风险的验证：不是所有包生而平等</a></li>
+  <li><a href="#把环境钉死renv-curated-cran-like-快照" id="toc-把环境钉死renv-curated-cran-like-快照" class="nav-link" data-scroll-target="#把环境钉死renv-curated-cran-like-快照">3. 把环境钉死：renv + curated CRAN-like 快照</a></li>
+  <li><a href="#可追溯与审计让每次改动都有脚印" id="toc-可追溯与审计让每次改动都有脚印" class="nav-link" data-scroll-target="#可追溯与审计让每次改动都有脚印">4. 可追溯与审计：让每次改动都有脚印</a></li>
+  <li><a href="#生产部署容器与托管平台高空视角" id="toc-生产部署容器与托管平台高空视角" class="nav-link" data-scroll-target="#生产部署容器与托管平台高空视角">5. 生产部署：容器与托管平台（高空视角）</a></li>
+  <li><a href="#最小可行治理环境research-dev-gxp-梯度表" id="toc-最小可行治理环境research-dev-gxp-梯度表" class="nav-link" data-scroll-target="#最小可行治理环境research-dev-gxp-梯度表">6. 最小可行治理环境：research → dev → GxP 梯度表</a></li>
+  <li><a href="#监管下的-ai护栏清单" id="toc-监管下的-ai护栏清单" class="nav-link" data-scroll-target="#监管下的-ai护栏清单">7. 监管下的 AI：护栏清单</a></li>
+  <li><a href="#capstone-压轴项目" id="toc-capstone-压轴项目" class="nav-link" data-scroll-target="#capstone-压轴项目">Capstone · 压轴项目</a></li>
+  <li><a href="#sources-来源映射" id="toc-sources-来源映射" class="nav-link" data-scroll-target="#sources-来源映射">SOURCES · 来源映射</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+<nav class="book-language" aria-label="书籍语言"><a id="book-language-link" href="en/index.html" lang="en" hreflang="en">English edition</a></nav>
+<script>
+(() => {
+  const link = document.getElementById("book-language-link");
+  const current = new URL(window.location.href);
+  const match = current.pathname.match(/(?:chapters\/)?[^/]+\.html$/);
+  const page = match ? match[0] : "index.html";
+  const prefix = page.startsWith("chapters/") ? "../" : "";
+  link.href = prefix + "en/" + page;
+})();
+</script>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="路径"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../unit-4.html">Unit 4 · AI 与领域应用</a></li><li class="breadcrumb-item"><a href="../chapters/48-regulated-gxp.html"><span class="chapter-title">4.8 受监管环境 · R in GxP Environments</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">4.8 受监管环境 · R in GxP Environments</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="受监管环境-r-in-gxp-environments" class="level1">
+<h1>4.8 受监管环境 · R in GxP Environments</h1>
+<section id="本章目标" class="level2">
+<h2 class="anchored" data-anchor-id="本章目标">本章目标</h2>
+<p>完成本章后，你能够：</p>
+<ol type="1">
+<li><strong>define</strong> GxP（Good “x” Practice）与「受监管」对分析环境的三项要求： 可追溯性 traceability · 变更控制 change control · 验证证据 validation evidence</li>
+<li><strong>differentiate</strong> 基于风险的验证：按「用途 × 包质量」决定验证深度， 而不是一刀切（R Validation Hub 思想）</li>
+<li><strong>configure</strong> 用 renv lockfile + 固定日期的 CRAN-like 仓库快照， 把环境钉死并可复原</li>
+<li><strong>design</strong> research → dev → GxP 的最小可行治理环境（梯度表）</li>
+<li><strong>justify</strong> 监管下使用 AI 的护栏：人类问责、提示词与输出留痕、 不向外部模型发送 PHI</li>
+<li><strong>harden</strong> 用子进程隔离与有上限的重试加固生产渲染</li>
+</ol>
+</section>
+<section id="前置自测5-分钟" class="level2">
+<h2 class="anchored" data-anchor-id="前置自测5-分钟">前置自测（≤5 分钟）</h2>
+<ul>
+<li>用过 <code>git commit</code>（→ 没用过？先看 R Packages 的 Git 章节（https://r-pkgs.org）或 happygitwithr.com）</li>
+<li>知道 <code>install.packages()</code> 默认从 CRAN 拿「今天最新」的包</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Check In：前置自测
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>你上周的一个分析结果，今天能在同事的新电脑上一模一样复现吗？ 列出三个「你其实不确定」的环节（R 版本？包版本？系统库？）——本章逐个收编。</p>
+</div>
+</div>
+</section>
+<section id="gxp-监管的是什么证据不是工具" class="level2">
+<h2 class="anchored" data-anchor-id="gxp-监管的是什么证据不是工具">1. GxP 监管的是什么：证据，不是工具</h2>
+<p>GxP 是 Good Laboratory / Clinical / Manufacturing Practice 等法规实践的 统称。对分析代码而言，监管者并不禁止你用 R——开源早已进入主流申报—— 它要求的是<strong>过程证据</strong>：</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>要求</th>
+<th>含义</th>
+<th>落到 R 环境上</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>可追溯性 traceability</td>
+<td>每个结果能回溯到代码、数据、环境</td>
+<td>版本控制 + 评审 + 环境 lockfile</td>
+</tr>
+<tr class="even">
+<td>变更控制 change control</td>
+<td>改动有授权、有记录、有影响评估</td>
+<td>分支/PR 流程 + 快照化仓库</td>
+</tr>
+<tr class="odd">
+<td>验证证据 validation evidence</td>
+<td>「系统按预期工作」有书面证明</td>
+<td>基于风险的验证（§2）</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+注记
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>美国 FDA 的 21 CFR Part 11（电子记录与电子签名）与 ICH E6（GCP）是这类 要求的常见出处。本章只讲一般原则，不替代你所在组织的 QA/SOP 判断。</p>
+</div>
+</div>
+</section>
+<section id="基于风险的验证不是所有包生而平等" class="level2">
+<h2 class="anchored" data-anchor-id="基于风险的验证不是所有包生而平等">2. 基于风险的验证：不是所有包生而平等</h2>
+<p>「把所有 R 包都完全验证一遍」在数学上不成立（依赖图太大），业务上也不必要。 R Validation Hub（制药行业社区工作组）推动的思路是<strong>风险分层</strong>， 看两个轴：</p>
+<ul>
+<li><strong>用途风险</strong>：这个包的输出会进关键疗效终点/患者安全决策， 还是只做探索性图形？</li>
+<li><strong>包质量信号</strong>：测试覆盖、维护活跃度、文档、社区使用广度、issue 响应。</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>风险层</th>
+<th>典型用途</th>
+<th>常见验证活动（示意）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>高</td>
+<td>主要终点统计、申报表</td>
+<td>深度评审 + 独立测试 + 记录在案的验证报告</td>
+</tr>
+<tr class="even">
+<td>中</td>
+<td>支持性分析、内部决策表</td>
+<td>评审 + 抽样测试 + 使用日志</td>
+</tr>
+<tr class="odd">
+<td>低</td>
+<td>探索图形、临时脚本</td>
+<td>环境锁定 + 常规代码评审即可</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">警告</span>高频误区：冻结快照 = 已验证
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>把包版本冻在某个日期，只买到<strong>可复现</strong>，不买<strong>正确性</strong>。 可复现是验证的必要条件，不是充分条件——验证证据仍要按风险层另行积累。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">注意</span>Just Our Opinion
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>治理不足的终点是假数据进申报；治理过度的终点是大家偷偷回 Excel。 <strong>最小可行治理</strong>的意思是：每一层要求都对应一个真实风险—— 说不出对应风险的管控项，多半是在表演给审计看。</p>
+</div>
+</div>
+</div>
+</section>
+<section id="把环境钉死renv-curated-cran-like-快照" class="level2">
+<h2 class="anchored" data-anchor-id="把环境钉死renv-curated-cran-like-快照">3. 把环境钉死：renv + curated CRAN-like 快照</h2>
+<p>可复现环境的两根支柱：</p>
+<p><strong>① lockfile（renv）——项目级精确复原：</strong></p>
+<div class="callout-example">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"renv"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">init</span>()      <span class="co"># 新项目：建立私有库并生成 renv.lock</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">snapshot</span>()  <span class="co"># 把当前依赖（版本 + 哈希）写入 renv.lock</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">restore</span>()   <span class="co"># 同事/生产机：按锁文件精确重装</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>renv.lock</code> 是普通文本文件——<strong>提交进 git</strong>，它就是环境的「源代码」。</p>
+</div>
+<p><strong>② 仓库快照（curated CRAN-like repository）——组织级可控来源：</strong> Posit Package Manager（或同类仓库工具）提供一个 CRAN-like URL，可按日期 冻结快照，并对同一 URL 按操作系统分发对应二进制：</p>
+<div class="callout-example">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># .Rprofile 里钉住组织仓库（示意 URL；latest 换成具体日期即「时间冻结」）</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">repos =</span> <span class="fu">c</span>(<span class="at">CRAN =</span> <span class="st">"https://packagemanager.posit.co/cran/latest"</span>))</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>两种策略的取舍是 reproducible-environments 工作坊的核心辩论：</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>策略</th>
+<th>rolling（跟随 latest）</th>
+<th>frozen（按日期冻结）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>新包/修复获取</td>
+<td>快</td>
+<td>慢（等下一个快照窗口）</td>
+</tr>
+<tr class="even">
+<td>验证负担</td>
+<td>持续滚动</td>
+<td>快照时一次性集中</td>
+</tr>
+<tr class="odd">
+<td>适合</td>
+<td>research / dev</td>
+<td>GxP 生产</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">警告</span>边界：lockfile 管不到的层
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>renv.lock</code> 记录 R 版本但<strong>不会替你安装 R</strong>，更不管系统库与 OS 差异。 跨机器复现的最后一公里，要靠 §5 的容器化。</p>
+</div>
+</div>
+</section>
+<section id="可追溯与审计让每次改动都有脚印" class="level2">
+<h2 class="anchored" data-anchor-id="可追溯与审计让每次改动都有脚印">4. 可追溯与审计：让每次改动都有脚印</h2>
+<ul>
+<li><strong>版本控制</strong>：申报相关代码全走 git；分支保护与 PR 评审是变更控制的 实现层</li>
+<li><strong>代码评审</strong>：合并前至少一双独立眼睛——与 4.7 章的双编程互为表里</li>
+<li><strong>QC 留痕</strong>：diff 结果、差异解释、放行决定落档</li>
+<li><strong>平台审计</strong>：企业级部署平台可提供任务级审计日志（谁、何时、 用哪个环境跑了什么）——审计员问起来，这是第一现场</li>
+</ul>
+</section>
+<section id="生产部署容器与托管平台高空视角" class="level2">
+<h2 class="anchored" data-anchor-id="生产部署容器与托管平台高空视角">5. 生产部署：容器与托管平台（高空视角）</h2>
+<p>当环境要「原样」搬进生产或交给审阅方时，常见路线：</p>
+<ol type="1">
+<li><strong>容器化（containers）</strong>：把 OS + R + 包 + 系统库打进一个镜像， 「在我机器上能跑」从此有唯一答案；行业也在讨论共享的<strong>标准基础镜像</strong> 以降低逐企业谈判成本</li>
+<li><strong>托管平台</strong>：Workbench / Connect 这类企业平台统一管环境、凭据、 审计与发布，团队不必人人自建</li>
+<li><strong>监管侧共享的想象</strong>：能否把容器化分析直接交给监管机构复现？ OS 差异与法务边界仍是开放问题（2025 工作坊议题之一）</li>
+</ol>
+<p>本节只需建立层级意识：<strong>lockfile 锁包，容器锁整机，平台管治理</strong>。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">注记</span>行业下一步
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>R Consortium 提交试点系列在不断扩展「R 申报包」的边界：早期试点验证了表格产出，后续试点探索了把交互式 Shiny 应用打包交给监管审阅（基于 WebAssembly 与容器），并演示了 Dataset-JSON 作为申报数据的交换格式。把它们当作<strong>方向</strong>而不是定论：真要用于申报，先读最新的试点报告。</p>
+</div>
+</div>
+<p>可靠性也是部署的一部分。原生代码里的致命崩溃——比如图形设备解析字体时的段错误（segmentation fault）——<strong>无法</strong>被父会话的 <code>tryCatch()</code> 捕获：它杀死整个进程，而不是抛出一个 R condition。生产级的做法是把高危步骤隔离进子进程，并在有上限的重试内完成：</p>
+<div class="callout-example">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>render_plot_isolated <span class="ot">&lt;-</span> <span class="cf">function</span>(path, <span class="at">attempts =</span> <span class="dv">3</span>) {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(attempts)) {</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    ok <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>({</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      callr<span class="sc">::</span><span class="fu">r</span>(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">function</span>(path) {</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>          <span class="fu">png</span>(path); <span class="fu">plot</span>(mtcars<span class="sc">$</span>wt, mtcars<span class="sc">$</span>mpg); <span class="fu">dev.off</span>()</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>          <span class="cn">TRUE</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        },</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">args =</span> <span class="fu">list</span>(<span class="at">path =</span> path)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    }, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">FALSE</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (ok) <span class="fu">return</span>(path)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"rendering failed after "</span>, attempts, <span class="st">" attempts"</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="fu">render_plot_isolated</span>(<span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">".png"</span>))</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>子进程把「会话死了」变成父进程可处理的普通 R 错误；重试上限把「无限重试」变成有记录的失败。在受监管场景中，尝试次数与最终状态都要随产出元数据一起留痕。</p>
+</div>
+</section>
+<section id="最小可行治理环境research-dev-gxp-梯度表" class="level2">
+<h2 class="anchored" data-anchor-id="最小可行治理环境research-dev-gxp-梯度表">6. 最小可行治理环境：research → dev → GxP 梯度表</h2>
+<p>r-pharma-regulated 工作坊的核心练习是：不同规模的组织，如何为不同成熟度 的用途各配一套「够用就好」的管控：</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>Research 研究</th>
+<th>Dev 开发</th>
+<th>GxP 生产</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>包来源</td>
+<td>公共 CRAN latest</td>
+<td>组织快照（rolling）</td>
+<td>日期冻结快照</td>
+</tr>
+<tr class="even">
+<td>环境锁定</td>
+<td>可选 renv</td>
+<td>renv 必备</td>
+<td>renv + 容器镜像</td>
+</tr>
+<tr class="odd">
+<td>验证深度</td>
+<td>无 / 自测</td>
+<td>按包风险分级</td>
+<td>高风险包验证包 + 变更控制</td>
+</tr>
+<tr class="even">
+<td>留痕</td>
+<td>个人 git</td>
+<td>PR 评审记录</td>
+<td>全链审计 + QC 档案</td>
+</tr>
+<tr class="odd">
+<td>AI 使用</td>
+<td>自由</td>
+<td>内部网关</td>
+<td>§7 护栏全开</td>
+</tr>
+</tbody>
+</table>
+<p>使用方式：从左到右是<strong>晋升</strong>而不是<strong>搬家</strong>——一个分析从 research 冒头， 按表逐级补证据；每级只补「下一级审阅人会问的那几件事」。</p>
+</section>
+<section id="监管下的-ai护栏清单" class="level2">
+<h2 class="anchored" data-anchor-id="监管下的-ai护栏清单">7. 监管下的 AI：护栏清单</h2>
+<p>AI 进受监管环境，问题从「能不能用」变成「<strong>怎样用得可审计</strong>」：</p>
+<ol type="1">
+<li><strong>人类问责（accountability）</strong>：AI 没有签名资格；签字的人对 AI 产出 负全责</li>
+<li><strong>留痕</strong>：关键用途的提示词（prompts）与输出随分析档案存档—— AI 参与的部分要能被重放</li>
+<li><strong>数据边界</strong>：受保护健康信息（PHI）/ 个人数据<strong>不进外部模型</strong>； 去标识化、脱敏样例、企业内部部署模型是三条出路</li>
+<li><strong>同受 QC</strong>：AI 生成的代码与人工代码走同一套评审、测试与双编程约束 （4.7 章的「伪独立」陷阱在此加倍成立）</li>
+</ol>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">警告</span>高频误区：把 AI 输出当「已验证工具」的输出
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>模型版本、提示词、采样参数任一变化，输出就变——它不满足受监管系统 「行为确定可复现」的默认期望。<strong>记录它，测试它，别神化它。</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Practice Exercise 1（copy 档）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>对你现有任一分析项目执行 <code>renv::init()</code> → <code>renv::snapshot()</code>，提交 <code>renv.lock</code>；然后在第二台机器（或 Posit Cloud）<code>renv::restore()</code>。 记录：lockfile 捕获了什么？没捕获什么（R 本体？系统库？Quarto？） ——列一张「缺口清单」。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Practice Exercise 2（adapt 档）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>用 §2 的风险分层表，给你日常最常用的 5 个包定级（高/中/低），为每个包 写出「该层对应的具体验证活动」与理由。检验标准：同一包被同事定成 不同级时，你们的分歧点落在哪一格？</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Practice Exercise 3（create 档 · AI 环节）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>第一轮（禁 AI）</strong>：为你的团队写一页「AI 使用政策」：允许清单 / 禁止清单 / 留痕要求 / 问责归属，四段各 3–5 条。 <strong>第二轮（开放 AI）</strong>：把政策贴给 AI，要求它扮演<strong>审计员攻击这份政策</strong> （「我如何绕过你的护栏？」），把它找到的 2–3 个漏洞补进第二版。</p>
+</div>
+</div>
+</section>
+<section id="capstone-压轴项目" class="level2">
+<h2 class="anchored" data-anchor-id="capstone-压轴项目">Capstone · 压轴项目</h2>
+<p><strong>任务</strong>：「最小可行治理方案」——为一家你熟悉的（真实或虚拟）组织设计 R 环境治理方案：组织画像 → 梯度表（§6 按组织规模裁剪）→ rolling/frozen 决策及理由 → AI 使用政策一页 → 三个月迁移路线图。交付 Quarto 文档一份。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>达到</th>
+<th>良好</th>
+<th>卓越</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>风险分层</td>
+<td>有高低之分</td>
+<td>每层挂了具体活动</td>
+<td>分歧点可讨论（可辩护）</td>
+</tr>
+<tr class="even">
+<td>环境可复现</td>
+<td>renv + 快照齐</td>
+<td>缺口清单诚实（容器边界）</td>
+<td>给出 rolling/frozen 成本测算</td>
+</tr>
+<tr class="odd">
+<td>可追溯设计</td>
+<td>git + 评审</td>
+<td>审计链完整（谁/何时/什么）</td>
+<td>覆盖 AI 留痕</td>
+</tr>
+<tr class="even">
+<td>政策可行性</td>
+<td>四段齐全</td>
+<td>留痕与问责可执行</td>
+<td>经一次「审计员攻击」并修订</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sources-来源映射" class="level2">
+<h2 class="anchored" data-anchor-id="sources-来源映射">SOURCES · 来源映射</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>讲义节</th>
+<th>素材</th>
+<th>性质</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>§1–§2 生产环境属性与风险验证主题</td>
+<td>posit::conf(2026) r-pharma-regulated 工作坊 materials（<code>01_AttributesOfProductionEnvironments.pdf</code>、<code>03_Validation and risk.pdf</code>，按文件主题对齐，未逐页引用）</td>
+<td>改编</td>
+</tr>
+<tr class="even">
+<td>§3 rolling vs frozen、§5 容器与基础镜像议题</td>
+<td>posit::conf(2025) reproducible-environments 工作坊（James Black, Orla Doyle, Doug Kelkhoff, Michael Mayer, Rafael Pereira）</td>
+<td>改编</td>
+</tr>
+<tr class="odd">
+<td>§6 梯度表框架</td>
+<td>r-pharma-regulated「最小可行方法」议题（工作坊描述）</td>
+<td>改编</td>
+</tr>
+<tr class="even">
+<td>§5 趋势注记</td>
+<td>R Consortium submissions 工作组公开试点报告</td>
+<td>引用</td>
+</tr>
+<tr class="odd">
+<td>§5 可靠性模式（callr 隔离、有上限重试）</td>
+<td>本项目（作者生产环境经验）</td>
+<td>原创</td>
+</tr>
+<tr class="even">
+<td>renv/仓库用法、梯度表具体内容、AI 护栏清单、rubric</td>
+<td>本项目</td>
+<td>原创</td>
+</tr>
+</tbody>
+</table>
+<p>本章以 CC-BY-SA 4.0 发布。</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/yanmingyu92\.github\.io\/posit-conf-2026-bilingual\/book\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"可滚动的代码","output":"可滚动的输出"};
+  </script>
+<nav class="page-navigation" aria-label="页面">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/47-clinical-reporting.html" class="pagination-link" aria-label="4.7 临床报告 · Clinical Reporting with pharmaverse">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">4.7 临床报告 · Clinical Reporting with pharmaverse</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../further-reading.html" class="pagination-link" aria-label="延伸阅读 · 从会用到理解">
+        <span class="nav-page-text"><span class="chapter-title">延伸阅读 · 从会用到理解</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>作者：<a href="https://jaimeyan.com">Jaime Yan</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

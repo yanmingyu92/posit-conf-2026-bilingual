@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="面向已有 R 基础的分析人员，以交付任务串联分析、可视化、应用与软件工程，并提供临床研究和制药领域的阅读路径。">
+
+<title>3.4 代码性能 · Code Speed &amp; Benchmarking – 现代 R 进阶</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../unit-4.html" rel="next">
+<link href="../chapters/33-debugging.html" rel="prev">
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-01a495efc5497ac6e3f5457e7ed18e65.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "没有结果",
+    "search-matching-documents-text": "匹配的文档",
+    "search-copy-link-title": "复制搜索链接",
+    "search-hide-matches-text": "隐藏其它匹配结果",
+    "search-more-match-text": "更多匹配结果",
+    "search-more-matches-text": "更多匹配结果",
+    "search-clear-button-title": "清除",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "提交",
+    "search-label": "搜索"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../assets/book.css">
+<meta property="og:title" content="3.4 代码性能 · Code Speed &amp; Benchmarking – 现代 R 进阶">
+<meta property="og:description" content="面向已有 R 基础的分析人员，以交付任务串联分析、可视化、应用与软件工程，并提供临床研究和制药领域的阅读路径。">
+<meta property="og:image" content="https://yanmingyu92.github.io/posit-conf-2026-bilingual/book/assets/cover.png">
+<meta property="og:site_name" content="现代 R 进阶">
+<meta name="twitter:title" content="3.4 代码性能 · Code Speed &amp; Benchmarking – 现代 R 进阶">
+<meta name="twitter:description" content="面向已有 R 基础的分析人员，以交付任务串联分析、可视化、应用与软件工程，并提供临床研究和制药领域的阅读路径。">
+<meta name="twitter:image" content="https://yanmingyu92.github.io/posit-conf-2026-bilingual/book/assets/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">跳至主要内容</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="工具栏">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="路径"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../unit-3.html">Unit 3 · 包开发</a></li><li class="breadcrumb-item"><a href="../chapters/34-code-speed.html"><span class="chapter-title">3.4 代码性能 · Code Speed &amp; Benchmarking</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="搜索" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="网站">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">现代 R 进阶</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/yanmingyu92/posit-conf-2026-bilingual" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="搜索"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">扉页</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">前言</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reading-guide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">阅读与学习指南</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../companion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">配套训练与实践</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Unit 1 · 复杂分析</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="展开或折叠此栏: Unit 1 · 复杂分析">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-functions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.1 写函数 · Writing Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-iteration.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.2 迭代 · Iteration with purrr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-efficient-code.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.3 效率 · Efficient Code</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-json-apis.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.4 JSON 与 API · JSON Data and APIs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-web-scraping.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.5 网页抓取 · Web Scraping</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/16-great-tables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.6 出版级表格 · Great Tables with gt</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/17-alt-geoms.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.7 非标准几何 · Non-Standard Geometries</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/18-styled-plots.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.8 专业图表 · Professionally Styled Plots</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Unit 2 · 专业交付物</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="展开或折叠此栏: Unit 2 · 专业交付物">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/21-interactive-graphics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1 交互图形 · Interactive Graphics with plotly</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/22-animation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.2 动画 · Animation with gganimate</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/23-dashboards-static.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Quarto 静态仪表盘 · Static Quarto Dashboards</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/24-dashboards-dynamic.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 Quarto 动态仪表盘 · Dynamic Quarto Dashboards</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/25-maps-leaflet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.5 地图 · Web Maps with leaflet</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/26-ggplot-extensions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.6 ggplot 扩展生态 · ggplot Extensions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/27-shiny-reactive.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.7 Shiny 响应式设计 · Shiny Reactive Design</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/28-pub-ready-reports.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.8 出版级报告 · Publication-Ready Reports</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Unit 3 · 包开发</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="展开或折叠此栏: Unit 3 · 包开发">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/31-pkg-structure.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.1 R 包结构 · Package Structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/32-unit-testing.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2 单元测试 · Unit Testing with testthat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/33-debugging.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 调试 · Debugging Strategies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/34-code-speed.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">3.4 代码性能 · Code Speed &amp; Benchmarking</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Unit 4 · AI 与领域应用</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="展开或折叠此栏: Unit 4 · AI 与领域应用">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/41-llm-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.1 LLM 编程基础（ellmer） · Programming with LLMs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/42-structured-output.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 结构化输出与评测 · Structured Output &amp; Evals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/43-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 智能体与工具调用 · Agents and Tool Calling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/44-skills.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.4 智能体技能包工程化 · Packaging Agent Know-How</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/45-rag-mcp.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.5 RAG 与 MCP · Retrieval and Tool Protocols</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/46-shinychat.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.6 数据对话应用 · shinychat &amp; querychat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/47-clinical-reporting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.7 临床报告 · Clinical Reporting with pharmaverse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/48-regulated-gxp.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.8 受监管环境 · R in GxP Environments</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Appendix · 附录</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../further-reading.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">延伸阅读 · 从会用到理解</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-1-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-1-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-2-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-2-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-3-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-3-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-4-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-4-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../acknowledgments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">署名、来源与致谢</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目录</h2>
+   
+  <ul>
+  <li><a href="#代码性能-code-speed-benchmarking" id="toc-代码性能-code-speed-benchmarking" class="nav-link active" data-scroll-target="#代码性能-code-speed-benchmarking">3.4 代码性能 · Code Speed &amp; Benchmarking</a>
+  <ul class="collapse">
+  <li><a href="#本章目标" id="toc-本章目标" class="nav-link" data-scroll-target="#本章目标">本章目标</a></li>
+  <li><a href="#前置自测5-分钟" id="toc-前置自测5-分钟" class="nav-link" data-scroll-target="#前置自测5-分钟">前置自测（≤5 分钟）</a></li>
+  <li><a href="#先测量再优化bench-复习包语境" id="toc-先测量再优化bench-复习包语境" class="nav-link" data-scroll-target="#先测量再优化bench-复习包语境">1. 先测量，再优化（bench 复习，包语境）</a></li>
+  <li><a href="#三大慢源排行榜" id="toc-三大慢源排行榜" class="nav-link" data-scroll-target="#三大慢源排行榜">2. 三大慢源排行榜</a></li>
+  <li><a href="#tracemem-复习copy-on-modify-一分钟回炉" id="toc-tracemem-复习copy-on-modify-一分钟回炉" class="nav-link" data-scroll-target="#tracemem-复习copy-on-modify-一分钟回炉">3. tracemem 复习：copy-on-modify 一分钟回炉</a></li>
+  <li><a href="#data.table-vs-dplyr诚实的选型说明" id="toc-data.table-vs-dplyr诚实的选型说明" class="nav-link" data-scroll-target="#data.table-vs-dplyr诚实的选型说明">4. data.table vs dplyr：诚实的选型说明</a></li>
+  <li><a href="#profvis给包做心电图" id="toc-profvis给包做心电图" class="nav-link" data-scroll-target="#profvis给包做心电图">5. profvis：给包做心电图</a></li>
+  <li><a href="#并行一段话的引入" id="toc-并行一段话的引入" class="nav-link" data-scroll-target="#并行一段话的引入">6. 并行：一段话的引入</a></li>
+  <li><a href="#capstone-压轴项目" id="toc-capstone-压轴项目" class="nav-link" data-scroll-target="#capstone-压轴项目">Capstone · 压轴项目</a></li>
+  <li><a href="#sources-来源映射" id="toc-sources-来源映射" class="nav-link" data-scroll-target="#sources-来源映射">SOURCES · 来源映射</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+<nav class="book-language" aria-label="书籍语言"><a id="book-language-link" href="en/index.html" lang="en" hreflang="en">English edition</a></nav>
+<script>
+(() => {
+  const link = document.getElementById("book-language-link");
+  const current = new URL(window.location.href);
+  const match = current.pathname.match(/(?:chapters\/)?[^/]+\.html$/);
+  const page = match ? match[0] : "index.html";
+  const prefix = page.startsWith("chapters/") ? "../" : "";
+  link.href = prefix + "en/" + page;
+})();
+</script>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="路径"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../unit-3.html">Unit 3 · 包开发</a></li><li class="breadcrumb-item"><a href="../chapters/34-code-speed.html"><span class="chapter-title">3.4 代码性能 · Code Speed &amp; Benchmarking</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">3.4 代码性能 · Code Speed &amp; Benchmarking</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="代码性能-code-speed-benchmarking" class="level1">
+<h1>3.4 代码性能 · Code Speed &amp; Benchmarking</h1>
+<section id="本章目标" class="level2">
+<h2 class="anchored" data-anchor-id="本章目标">本章目标</h2>
+<p>完成本章后，你能够：</p>
+<ol type="1">
+<li><strong>measure</strong> 用 <code>bench::mark()</code> 在包语境下产出可信对比（median、<code>itr/sec</code>、<code>mem_alloc</code>）</li>
+<li><strong>rank</strong> R 三大慢源并说出各自机制：循环里增长对象、逐行运算、重复文件 I/O</li>
+<li><strong>explain</strong> 用 <code>tracemem()</code> 现场演示 copy-on-modify（复习 1.3，一分钟回炉）</li>
+<li><strong>compare</strong> 对 data.table 与 dplyr 做场景化诚实选型，而不是站队</li>
+<li><strong>locate</strong> 用 profvis 给包函数定位真正的热点</li>
+<li><strong>evaluate</strong> 并行的收益与开销，判断一段代码值不值得并行</li>
+</ol>
+</section>
+<section id="前置自测5-分钟" class="level2">
+<h2 class="anchored" data-anchor-id="前置自测5-分钟">前置自测（≤5 分钟）</h2>
+<p>已完成 1.3 章（copy-on-modify、<code>bench::mark()</code> 初体验）再继续；否则先回补 1.3：</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Check In：前置自测
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>先执行 <code>y &lt;- x</code>，再 <code>tracemem(y)</code>，最后 <code>y[[1]] &lt;- 9</code>：哪一步打印内存迁移？</li>
+<li>直觉猜：<code>rowwise() |&gt; mutate(z = max(a, b))</code> 与 <code>mutate(z = pmax(a, b))</code> 差多少倍？写下数字，§2 对账。</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="先测量再优化bench-复习包语境" class="level2">
+<h2 class="anchored" data-anchor-id="先测量再优化bench-复习包语境">1. 先测量，再优化（bench 复习，包语境）</h2>
+<p>1.3 已建立直觉；本章镜头拉到<strong>包开发</strong>：性能证据要经得起同事与审稿人 追问——基准进 PR、进 vignette，而不是聊天截图。<code>bench::mark()</code> （https://bench.r-lib.org）还是那台天平：</p>
+<div class="callout-example">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(bench)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="fl">1e5</span>, <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> <span class="dv">100</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mark</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">cut_default =</span> <span class="fu">as.character</span>(<span class="fu">cut</span>(scores, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">60</span>, <span class="dv">70</span>, <span class="dv">80</span>, <span class="dv">90</span>, <span class="dv">100</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                    <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"F"</span>, <span class="st">"D"</span>, <span class="st">"C"</span>, <span class="st">"B"</span>, <span class="st">"A"</span>),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                    <span class="at">right =</span> <span class="cn">FALSE</span>, <span class="at">include.lowest =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">nested_ifelse =</span> <span class="fu">ifelse</span>(scores <span class="sc">&gt;=</span> <span class="dv">90</span>, <span class="st">"A"</span>, <span class="fu">ifelse</span>(scores <span class="sc">&gt;=</span> <span class="dv">80</span>, <span class="st">"B"</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">ifelse</span>(scores <span class="sc">&gt;=</span> <span class="dv">70</span>, <span class="st">"C"</span>, <span class="fu">ifelse</span>(scores <span class="sc">&gt;=</span> <span class="dv">60</span>, <span class="st">"D"</span>, <span class="st">"F"</span>)))),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">iterations =</span> <span class="dv">50</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>读三列：<code>median</code>（典型耗时）、<code>itr/sec</code>（吞吐）、<code>mem_alloc</code>（内存）。 纪律三条：① 只信<strong>相对倍数</strong>，绝对耗时随机器漂移；② <code>check = TRUE</code> 默认验证两个表达式<strong>结果一致</strong>——「比不同答案谁快」是效率研究里最贵的 bug；③ 一次只对比一个变量。</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">注意</span>Just Our Opinion
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>R 的慢，九成不是 R 慢，是「把别的语言的思路逐字翻译成 R」慢。 先把 R 当母语说（向量化、整列思维），剩下的慢轮不到你优化， 轮到的多半是 §2 的三宗罪。</p>
+</div>
+</div>
+</div>
+</section>
+<section id="三大慢源排行榜" class="level2">
+<h2 class="anchored" data-anchor-id="三大慢源排行榜">2. 三大慢源排行榜</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>排名</th>
+<th>慢源</th>
+<th>机制</th>
+<th>一句话修复</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>循环里增长对象 <code>out &lt;- c(out, x)</code></td>
+<td>每次新建更长向量并整体搬运，总量 ~n²/2</td>
+<td>预分配，或向量化累积</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>逐行运算（row-wise）</td>
+<td>每行付一次 R 解释器开销</td>
+<td>问一句「有整列版吗」：<code>pmax</code>/<code>rowSums</code>/<code>ifelse</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>重复文件 I/O</td>
+<td>磁盘毫秒级比内存慢约 10⁵ 倍，且常伴慢源 1 的 <code>rbind</code></td>
+<td>一次读、批量读、惰性扫描</td>
+</tr>
+</tbody>
+</table>
+<p>慢源 2 的标准对决（前置自测第 2 问对账处）：</p>
+<div class="callout-example">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">a =</span> <span class="fu">runif</span>(<span class="fl">1e5</span>), <span class="at">b =</span> <span class="fu">runif</span>(<span class="fl">1e5</span>))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mark</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">rowwise_max =</span> df <span class="sc">|&gt;</span> <span class="fu">rowwise</span>() <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">z =</span> <span class="fu">max</span>(a, b)) <span class="sc">|&gt;</span> <span class="fu">ungroup</span>(),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">vectorized  =</span> df <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">z =</span> <span class="fu">pmax</span>(a, b)),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">iterations =</span> <span class="dv">20</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>)   <span class="co"># 典型差距 50–150 倍</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>慢源 3 的典型现场与两种修法：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 慢：循环里逐个读，再逐个 rbind（一步踩两颗雷：慢源 3 + 慢源 1）</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (f <span class="cf">in</span> files) {</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> utils<span class="sc">::</span><span class="fu">read.csv</span>(f)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">rbind</span>(out, d)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 快：一次批量读；或让 arrow 惰性扫描目录（大于内存也扛得住）</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> vroom<span class="sc">::</span><span class="fu">vroom</span>(files)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># out &lt;- arrow::open_dataset("data/scores_dir/")</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>同一条纪律的两面：能离开循环的 I/O 就离开循环；离不开（逐个写日志） 就攒批写，别每行写。</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">警告</span>高频错误：给 I/O 基准开 <code>check = TRUE</code> 却比出「不一致」
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>read.csv()</code>（data.frame）与 <code>vroom()</code>（tibble）返回类型不同， <code>mark()</code> 会好心报错。此时确属「容器不同、内容相同」，才允许 <code>check = FALSE</code>——并在报告里注明为何关闭（呼应 1.3 的警告）。</p>
+</div>
+</div>
+</section>
+<section id="tracemem-复习copy-on-modify-一分钟回炉" class="level2">
+<h2 class="anchored" data-anchor-id="tracemem-复习copy-on-modify-一分钟回炉">3. tracemem 复习：copy-on-modify 一分钟回炉</h2>
+<p>完整直觉见 1.3；这里只回放最核心的一幕——<strong>给命名对象的「修改」就是复制</strong>：</p>
+<div class="callout-example">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tracemem</span>(df)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="dv">2</span>          <span class="co"># 打印一次迁移：命名对象的修改 = 整块复制</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>z <span class="ot">&lt;-</span> df<span class="sc">$</span>x <span class="sc">*</span> <span class="dv">2</span>   <span class="co"># 又一次</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">untracemem</span>(df)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>对包开发的两条推论：① 函数<strong>接收</strong>大对象不复制（放心传参）； ② 循环里逐步修改命名大对象 = 复制地狱（慢源 1 的底层机制）。 想原地修改不复制？主流例外是 data.table 的引用语义（<code>:=</code>）——§4 的主角。</p>
+</section>
+<section id="data.table-vs-dplyr诚实的选型说明" class="level2">
+<h2 class="anchored" data-anchor-id="data.table-vs-dplyr诚实的选型说明">4. data.table vs dplyr：诚实的选型说明</h2>
+<div class="callout-example">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr); <span class="fu">library</span>(data.table)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>flights <span class="ot">&lt;-</span> nycflights13<span class="sc">::</span>flights</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># dplyr：读作「过滤 → 分组 → 汇总」，管道动词逐步组合</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>flights <span class="sc">|&gt;</span> <span class="fu">filter</span>(month <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(carrier) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">delay =</span> <span class="fu">mean</span>(dep_delay, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># data.table：读作「取 month==1 的行，对每 carrier 算 delay」</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">as.data.table</span>(flights)[month <span class="sc">==</span> <span class="dv">1</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  .(<span class="at">delay =</span> <span class="fu">mean</span>(dep_delay, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  by <span class="ot">=</span> carrier]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>dplyr</th>
+<th>data.table</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>心智模型</td>
+<td>管道动词，逐步组合</td>
+<td>一句 <code>DT[i, j, by]</code></td>
+</tr>
+<tr class="even">
+<td>速度/内存</td>
+<td>内存内日常分析足够</td>
+<td>分组与大表显著更快；<code>:=</code> 原地修改省复制</td>
+</tr>
+<tr class="odd">
+<td>生态</td>
+<td>tidyverse 无缝衔接</td>
+<td>自成一体，零依赖</td>
+</tr>
+<tr class="even">
+<td>学习曲线</td>
+<td>平缓</td>
+<td>陡，但熟练后语法极简</td>
+</tr>
+</tbody>
+</table>
+<p>诚实建议三条：① <strong>团队都会哪个</strong>常常比「哪个更快」更重要——代码是给人 读的；② 数据真正大时，瓶颈常在 I/O 与查询设计（1.3 §6），不是动词开销； ③ 在<strong>包</strong>里选依赖更要谨慎：别为一个小函数同时 Import 两个。</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Check In：选型三秒判断
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>① 1 亿行分组汇总、内存吃紧；② 团队全是 tidyverse 用户、数据 &lt;1 GB； ③ 小包只做字符串清洗。各选 dplyr / data.table /「都行」， 并各给一句引用 §4 判据的理由。</p>
+</div>
+</div>
+</section>
+<section id="profvis给包做心电图" class="level2">
+<h2 class="anchored" data-anchor-id="profvis给包做心电图">5. profvis：给包做心电图</h2>
+<p>基准回答「A 比 B 快多少」，profvis（https://rstudio.github.io/profvis/） 回答「时间都花在谁身上」——对包函数同样直接：</p>
+<div class="callout-example">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(profvis)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">profvis</span>({</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  dat  <span class="ot">&lt;-</span> vroom<span class="sc">::</span><span class="fu">vroom</span>(<span class="st">"scores_big.csv"</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  grade <span class="ot">&lt;-</span> scorekit<span class="sc">::</span><span class="fu">grade_letter</span>(dat<span class="sc">$</span>score)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">table</span>(grade)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>读图三则：① 火焰图里<strong>最宽的横条</strong>就是热点，优化只对它做；② Data 视图下钻到每行代码的耗时与内存；③ 在<strong>交互会话</strong>运行（knit 时不弹窗）。 包语境加分：把火焰图截进性能相关 PR——性能回归（慢 5 倍）合并前会被看见。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+注记
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>完整闭环仍是 1.3 的顺序：profvis 找热点 → 只改那一段 → <code>mark()</code> 前后 对账。没量过就动手，叫「换一种方式猜」。</p>
+</div>
+</div>
+</section>
+<section id="并行一段话的引入" class="level2">
+<h2 class="anchored" data-anchor-id="并行一段话的引入">6. 并行：一段话的引入</h2>
+<p>单个任务以<strong>秒</strong>计且彼此独立（如批量解析 500 个文件）才轮到并行—— <code>future</code> 定执行策略，<code>furrr</code> 给你并行的 <code>map</code>：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(furrr)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plan</span>(multisession, <span class="at">workers =</span> <span class="dv">4</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">future_map</span>(files, <span class="sc">~</span><span class="fu">heavy_parse</span>(.x))   <span class="co"># 结果保序</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+<p>三盆冷水：① 进程启动与数据搬运有开销，毫秒级任务并行反而<strong>更慢</strong>； ② 已向量化的代码在 C 层飞驰，并行插不上手；③ 随机数必须管好种子 （future 有专门机制）。入门判断法：<code>mark()</code> 单次 median 不足 1 秒， 回家向量化，别碰并行。</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Practice Exercise 1（copy 档）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>在自己机器上复跑 §1 与 §2 的两个 <code>mark()</code>（cut vs 嵌套 ifelse、 rowwise vs <code>pmax</code>），抄成一张表（median、<code>itr/sec</code>、<code>mem_alloc</code>）； 隔十分钟或换台机器再跑。写两行结论：什么稳定（相对倍数）、什么不稳 （绝对耗时）？自测猜对了吗？</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Practice Exercise 2（adapt 档）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>脚本生成 50 个小 CSV（每个 ~2000 行），实测 §2 慢源 3 的三方对决： 「循环 <code>read.csv()</code> + <code>rbind()</code>」 vs 「<code>vroom::vroom(files)</code>」 vs 「<code>arrow::open_dataset()</code>」。按 §2 警告处理 <code>check</code> 参数并注明对齐 方式；<code>iterations</code> 调低（如 5）。回答：哪个最快？内存呢？</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Practice Exercise 3（create 档 · AI 环节）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>第一轮（禁 AI）</strong>：取你包里最重的函数（或班级 repo 的 <code>profile-me.R</code>， 三宗罪俱全）：profvis 找热点 → 按 §2 诊断慢源 → 重写最大瓶颈 → <code>mark()</code> 前后对账（含 <code>mem_alloc</code>）。 <strong>第二轮（开放 AI）</strong>：新旧两版 + profvis 摘要给 Posit Assistant，只问： 「新版还剩哪些隐藏的复制、逐行操作或重复 I/O？」记录 1 条<strong>经你实测 确认</strong>的问题并修复。</p>
+</div>
+</div>
+</section>
+<section id="capstone-压轴项目" class="level2">
+<h2 class="anchored" data-anchor-id="capstone-压轴项目">Capstone · 压轴项目</h2>
+<p><strong>任务</strong>：「性能档案 1.0」。自选一段真实慢代码（班级 repo 提供 <code>slow-registry.R</code> 备选，三宗罪俱全），交付 Quarto 审计报告：profvis 火焰图（圈出热点）→ 按排行榜定性诊断 → 只优化最贵的一项 → <code>mark()</code> 前后对比表（median + <code>mem_alloc</code>）→ 「选型说明」：为何用/不用 data.table？为何值得/不值得并行？（引用 §4、§6 判据）</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>达到</th>
+<th>良好</th>
+<th>卓越</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>测量纪律</td>
+<td>有 mark 前后对比</td>
+<td>median + 固定 iterations，复跑确认</td>
+<td>声明机器与负载差异，划定数字适用边界</td>
+</tr>
+<tr class="even">
+<td>慢源诊断</td>
+<td>指出瓶颈</td>
+<td>有 profvis 证据 + 慢源定性归类</td>
+<td>排除一个「看似慢实不慢」的嫌疑点</td>
+</tr>
+<tr class="odd">
+<td>优化验证</td>
+<td>实测确有改进</td>
+<td>能解释慢的机制（复制/解释开销/I/O）</td>
+<td>顺手清理同类模式的其余出现处</td>
+</tr>
+<tr class="even">
+<td>选型诚实</td>
+<td>有选型段落</td>
+<td>判据引用 §4/§6 而非口号</td>
+<td>讨论可读性/团队/依赖代价，说明为何到此为止</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sources-来源映射" class="level2">
+<h2 class="anchored" data-anchor-id="sources-来源映射">SOURCES · 来源映射</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>讲义节</th>
+<th>素材</th>
+<th>性质</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>全章结构、慢源排行榜、选型说明、练习、capstone、rubric（含与 1.3 的分工设计）</td>
+<td>本项目</td>
+<td>原创</td>
+</tr>
+<tr class="even">
+<td><code>bench::mark()</code> 用法与输出解读</td>
+<td>bench 官方文档 <a href="https://bench.r-lib.org" class="uri">https://bench.r-lib.org</a></td>
+<td>引用</td>
+</tr>
+<tr class="odd">
+<td>profvis 用法</td>
+<td>profvis 官方文档 <a href="https://rstudio.github.io/profvis/" class="uri">https://rstudio.github.io/profvis/</a></td>
+<td>引用</td>
+</tr>
+<tr class="even">
+<td>data.table / dplyr 对照事实</td>
+<td>两包官方文档（Getting started 与 vignettes）</td>
+<td>引用</td>
+</tr>
+</tbody>
+</table>
+<p>本章以 CC-BY-SA 4.0 发布。</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/yanmingyu92\.github\.io\/posit-conf-2026-bilingual\/book\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"可滚动的代码","output":"可滚动的输出"};
+  </script>
+<nav class="page-navigation" aria-label="页面">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/33-debugging.html" class="pagination-link" aria-label="3.3 调试 · Debugging Strategies">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">3.3 调试 · Debugging Strategies</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../unit-4.html" class="pagination-link" aria-label="Unit 4 · AI 与领域应用">
+        <span class="nav-page-text">Unit 4 · AI 与领域应用</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>作者：<a href="https://jaimeyan.com">Jaime Yan</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

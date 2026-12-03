@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="面向已有 R 基础的分析人员，以交付任务串联分析、可视化、应用与软件工程，并提供临床研究和制药领域的阅读路径。">
+
+<title>4.4 智能体技能包工程化 · Packaging Agent Know-How – 现代 R 进阶</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/45-rag-mcp.html" rel="next">
+<link href="../chapters/43-agents.html" rel="prev">
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-01a495efc5497ac6e3f5457e7ed18e65.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "没有结果",
+    "search-matching-documents-text": "匹配的文档",
+    "search-copy-link-title": "复制搜索链接",
+    "search-hide-matches-text": "隐藏其它匹配结果",
+    "search-more-match-text": "更多匹配结果",
+    "search-more-matches-text": "更多匹配结果",
+    "search-clear-button-title": "清除",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "提交",
+    "search-label": "搜索"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../assets/book.css">
+<meta property="og:title" content="4.4 智能体技能包工程化 · Packaging Agent Know-How – 现代 R 进阶">
+<meta property="og:description" content="面向已有 R 基础的分析人员，以交付任务串联分析、可视化、应用与软件工程，并提供临床研究和制药领域的阅读路径。">
+<meta property="og:image" content="https://yanmingyu92.github.io/posit-conf-2026-bilingual/book/assets/cover.png">
+<meta property="og:site_name" content="现代 R 进阶">
+<meta name="twitter:title" content="4.4 智能体技能包工程化 · Packaging Agent Know-How – 现代 R 进阶">
+<meta name="twitter:description" content="面向已有 R 基础的分析人员，以交付任务串联分析、可视化、应用与软件工程，并提供临床研究和制药领域的阅读路径。">
+<meta name="twitter:image" content="https://yanmingyu92.github.io/posit-conf-2026-bilingual/book/assets/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">跳至主要内容</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="工具栏">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="展开或折叠侧边栏导航" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="路径"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../unit-4.html">Unit 4 · AI 与领域应用</a></li><li class="breadcrumb-item"><a href="../chapters/44-skills.html"><span class="chapter-title">4.4 智能体技能包工程化 · Packaging Agent Know-How</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="搜索" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="网站">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">现代 R 进阶</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/yanmingyu92/posit-conf-2026-bilingual" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="搜索"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">扉页</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">前言</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reading-guide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">阅读与学习指南</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../companion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">配套训练与实践</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Unit 1 · 复杂分析</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="展开或折叠此栏: Unit 1 · 复杂分析">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-functions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.1 写函数 · Writing Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-iteration.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.2 迭代 · Iteration with purrr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-efficient-code.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.3 效率 · Efficient Code</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-json-apis.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.4 JSON 与 API · JSON Data and APIs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-web-scraping.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.5 网页抓取 · Web Scraping</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/16-great-tables.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.6 出版级表格 · Great Tables with gt</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/17-alt-geoms.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.7 非标准几何 · Non-Standard Geometries</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/18-styled-plots.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">1.8 专业图表 · Professionally Styled Plots</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Unit 2 · 专业交付物</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="展开或折叠此栏: Unit 2 · 专业交付物">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/21-interactive-graphics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.1 交互图形 · Interactive Graphics with plotly</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/22-animation.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.2 动画 · Animation with gganimate</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/23-dashboards-static.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.3 Quarto 静态仪表盘 · Static Quarto Dashboards</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/24-dashboards-dynamic.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.4 Quarto 动态仪表盘 · Dynamic Quarto Dashboards</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/25-maps-leaflet.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.5 地图 · Web Maps with leaflet</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/26-ggplot-extensions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.6 ggplot 扩展生态 · ggplot Extensions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/27-shiny-reactive.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.7 Shiny 响应式设计 · Shiny Reactive Design</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/28-pub-ready-reports.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2.8 出版级报告 · Publication-Ready Reports</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Unit 3 · 包开发</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="展开或折叠此栏: Unit 3 · 包开发">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/31-pkg-structure.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.1 R 包结构 · Package Structure</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/32-unit-testing.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.2 单元测试 · Unit Testing with testthat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/33-debugging.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.3 调试 · Debugging Strategies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/34-code-speed.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3.4 代码性能 · Code Speed &amp; Benchmarking</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../unit-4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Unit 4 · AI 与领域应用</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="展开或折叠此栏: Unit 4 · AI 与领域应用">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/41-llm-basics.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.1 LLM 编程基础（ellmer） · Programming with LLMs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/42-structured-output.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.2 结构化输出与评测 · Structured Output &amp; Evals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/43-agents.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.3 智能体与工具调用 · Agents and Tool Calling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/44-skills.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">4.4 智能体技能包工程化 · Packaging Agent Know-How</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/45-rag-mcp.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.5 RAG 与 MCP · Retrieval and Tool Protocols</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/46-shinychat.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.6 数据对话应用 · shinychat &amp; querychat</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/47-clinical-reporting.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.7 临床报告 · Clinical Reporting with pharmaverse</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/48-regulated-gxp.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4.8 受监管环境 · R in GxP Environments</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Appendix · 附录</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../further-reading.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">延伸阅读 · 从会用到理解</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-1-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-1-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-2-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-2-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-3-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-3-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../unit-4-map.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">unit-4-map.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../acknowledgments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">署名、来源与致谢</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目录</h2>
+   
+  <ul>
+  <li><a href="#智能体技能包工程化-packaging-agent-know-how" id="toc-智能体技能包工程化-packaging-agent-know-how" class="nav-link active" data-scroll-target="#智能体技能包工程化-packaging-agent-know-how">4.4 智能体技能包工程化 · Packaging Agent Know-How</a>
+  <ul class="collapse">
+  <li><a href="#本章目标" id="toc-本章目标" class="nav-link" data-scroll-target="#本章目标">本章目标</a></li>
+  <li><a href="#前置自测" id="toc-前置自测" class="nav-link" data-scroll-target="#前置自测">前置自测</a></li>
+  <li><a href="#skill-是什么把做法打包成文件夹" id="toc-skill-是什么把做法打包成文件夹" class="nav-link" data-scroll-target="#skill-是什么把做法打包成文件夹">1. Skill 是什么：把「做法」打包成文件夹</a></li>
+  <li><a href="#skill.md-解剖与渐进式披露progressive-disclosure" id="toc-skill.md-解剖与渐进式披露progressive-disclosure" class="nav-link" data-scroll-target="#skill.md-解剖与渐进式披露progressive-disclosure">2. SKILL.md 解剖与渐进式披露（progressive disclosure）</a></li>
+  <li><a href="#演练把一段重复的提示词移植成-skill" id="toc-演练把一段重复的提示词移植成-skill" class="nav-link" data-scroll-target="#演练把一段重复的提示词移植成-skill">3. 演练：把一段重复的提示词移植成 skill</a></li>
+  <li><a href="#多技能项目布局" id="toc-多技能项目布局" class="nav-link" data-scroll-target="#多技能项目布局">4. 多技能项目布局</a></li>
+  <li><a href="#测试-skillagent-真的照做了吗" id="toc-测试-skillagent-真的照做了吗" class="nav-link" data-scroll-target="#测试-skillagent-真的照做了吗">5. 测试 skill：agent 真的照做了吗</a></li>
+  <li><a href="#何时不该做-skill" id="toc-何时不该做-skill" class="nav-link" data-scroll-target="#何时不该做-skill">6. 何时不该做 skill</a></li>
+  <li><a href="#capstone-压轴项目" id="toc-capstone-压轴项目" class="nav-link" data-scroll-target="#capstone-压轴项目">Capstone · 压轴项目</a></li>
+  <li><a href="#sources-来源映射" id="toc-sources-来源映射" class="nav-link" data-scroll-target="#sources-来源映射">SOURCES · 来源映射</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+<nav class="book-language" aria-label="书籍语言"><a id="book-language-link" href="en/index.html" lang="en" hreflang="en">English edition</a></nav>
+<script>
+(() => {
+  const link = document.getElementById("book-language-link");
+  const current = new URL(window.location.href);
+  const match = current.pathname.match(/(?:chapters\/)?[^/]+\.html$/);
+  const page = match ? match[0] : "index.html";
+  const prefix = page.startsWith("chapters/") ? "../" : "";
+  link.href = prefix + "en/" + page;
+})();
+</script>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="路径"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../unit-4.html">Unit 4 · AI 与领域应用</a></li><li class="breadcrumb-item"><a href="../chapters/44-skills.html"><span class="chapter-title">4.4 智能体技能包工程化 · Packaging Agent Know-How</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">4.4 智能体技能包工程化 · Packaging Agent Know-How</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="智能体技能包工程化-packaging-agent-know-how" class="level1">
+<h1>4.4 智能体技能包工程化 · Packaging Agent Know-How</h1>
+<section id="本章目标" class="level2">
+<h2 class="anchored" data-anchor-id="本章目标">本章目标</h2>
+<p>完成本章后，你能够：</p>
+<ol type="1">
+<li><strong>distinguish</strong> skill / system prompt / tool 三种机制各自装什么、何时进入上下文</li>
+<li><strong>deconstruct</strong> 一份 SKILL.md：frontmatter 的 <code>name</code>/<code>description</code> 与正文的分工</li>
+<li><strong>port</strong> 把一段反复粘贴的提示词移植成项目内可复用的 skill</li>
+<li><strong>organize</strong> 多技能项目的目录布局（项目内 <code>skills/</code> 与全局 <code>.agents/skills/</code>）</li>
+<li><strong>evaluate</strong> 用「只读 description 能否路由」+「正文是否被遵守」测试 skill， 并判断一个任务何时不该做成 skill</li>
+</ol>
+</section>
+<section id="前置自测" class="level2">
+<h2 class="anchored" data-anchor-id="前置自测">前置自测</h2>
+<ul>
+<li>能用 ellmer 建会话、设 system prompt、注册一个 <code>tool()</code>（→ 不熟？先回 <a href="../chapters/41-llm-basics.html">4.1</a>）</li>
+<li>知道 agent 循环「模型决定调用 → R 执行 → 结果回传」（4.3；没学也能跟上，§3 给最小接线）</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+注记
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>本章情境：llms 工作坊的「最后一家 Blockbuster 录像带店」——你是店里的编码 agent，skill 文本均为工作坊原素材。</p>
+</div>
+</div>
+</section>
+<section id="skill-是什么把做法打包成文件夹" class="level2">
+<h2 class="anchored" data-anchor-id="skill-是什么把做法打包成文件夹">1. Skill 是什么：把「做法」打包成文件夹</h2>
+<p>一个 skill 就是<strong>一个文件夹 + 一份 <code>SKILL.md</code></strong>：frontmatter 写名字与用途， 正文写做这件事的完整方法，旁边还可以放模板、词表等附属文件。agent 平时只看 目录（每条一行），接活时才把正文整份读进来。本工作坊仓库自己就带着一排： <code>help</code>、<code>explain</code>、<code>check-my-work</code>、<code>unslop</code>——助教 AI 的全部行为举止就来自它们。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>机制</th>
+<th>装什么</th>
+<th>何时进入上下文</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>system prompt</td>
+<td>身份与全局约束（小）</td>
+<td>每次请求都在</td>
+<td>员工手册首页</td>
+</tr>
+<tr class="even">
+<td>tools</td>
+<td><strong>动作</strong>（R 函数 + 类型签名）</td>
+<td>签名常驻，调用按需</td>
+<td>工位上的工具</td>
+</tr>
+<tr class="odd">
+<td>skills</td>
+<td>领域 know-how（流程 + 资料）</td>
+<td>描述常驻，正文按需加载</td>
+<td>老带新的口传手册</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">警告</span>高频误区：把 skill 当「更长的 system prompt」
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>区别不在长度，在<strong>加载时机</strong>：system prompt 每轮计费、稀释注意力；skill 正文 只在被 <code>read_skill()</code> 调入时才进上下文。铁律和流程塞错位置，两边都白费。</p>
+</div>
+</div>
+</section>
+<section id="skill.md-解剖与渐进式披露progressive-disclosure" class="level2">
+<h2 class="anchored" data-anchor-id="skill.md-解剖与渐进式披露progressive-disclosure">2. SKILL.md 解剖与渐进式披露（progressive disclosure）</h2>
+<p>看工作坊的 <code>renewal-letters</code> skill（<code>skills/renewal-letters/SKILL.md</code>）：</p>
+<div class="callout-example">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">name:</span><span class="co"> renewal-letters</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> Draft renewal letters for lapsed Last Blockbuster members.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">  Use when drafting those letters, not when identifying lapsed members</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">  or updating store records.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu"># Renewal letters</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>Write with the voice of a neighbor who knows the store ...</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>Save each letter in <span class="in">`letters/drafts/`</span> ...</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>Offer Basic members a free-rental code.</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>Do not promise an unlisted discount or a title's availability.</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol type="1">
+<li><strong>frontmatter 只有 <code>name</code>（工种名，kebab-case）与 <code>description</code></strong></li>
+<li><strong>description 是唯一的广告位</strong>：同时写「什么时候用」<strong>和</strong>「什么时候不用」—— 邻座 <code>lapsed-audit</code> 的描述同样声明了自己的领地，边界互相咬合才不打架</li>
+<li><strong>正文是操作规程</strong>：语气、产物路径、逐条要素、分叉规则、禁止事项</li>
+</ol>
+<p><strong>渐进式披露</strong>（progressive disclosure）：目录极短、人人可见，正文按需加载， token 花在刀刃上。</p>
+</section>
+<section id="演练把一段重复的提示词移植成-skill" class="level2">
+<h2 class="anchored" data-anchor-id="演练把一段重复的提示词移植成-skill">3. 演练：把一段重复的提示词移植成 skill</h2>
+<p>假设你已经第五次把「写信要领」整段粘进对话框——按 1.1 章的三次法则，该抽象了。 移植三步：① 原话搬进 <code>skills/&lt;job&gt;/SKILL.md</code> 正文；② 提炼「何时用/何时不用」 写进 description；③ 给 agent 一个读它的工具。第③步接线（改编自 llms <code>21_skills-1</code>）： 先在练习项目中放好 <code>skills/</code> 与 <code>blockbuster/</code>，并运行 4.3 的四件文件工具定义。 这两个目录可从上游 <code>_solutions/21_skills-1/</code> 复制。</p>
+<div class="callout-example">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ellmer)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>skills_dir <span class="ot">&lt;-</span> <span class="st">"skills"</span>   <span class="co"># 项目内的技能目录</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>read_skill <span class="ot">&lt;-</span> <span class="cf">function</span>(skill) {</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  brio<span class="sc">::</span><span class="fu">read_file</span>(<span class="fu">file.path</span>(skills_dir, skill, <span class="st">"SKILL.md"</span>))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>tool_read_skill <span class="ot">&lt;-</span> <span class="fu">tool</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  read_skill,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">description =</span> <span class="fu">paste</span>(<span class="st">"Read the full instructions for a listed skill."</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"Call this before you do the job the skill describes."</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">arguments =</span> <span class="fu">list</span>(</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">skill =</span> <span class="fu">type_string</span>(<span class="st">"Name of the skill to read, such as 'renewal-letters'."</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>list_skills <span class="ot">&lt;-</span> <span class="cf">function</span>(skills_dir) {</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  files <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">dir_ls</span>(skills_dir, <span class="at">recurse =</span> <span class="cn">TRUE</span>, <span class="at">glob =</span> <span class="st">"**/SKILL.md"</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  skills <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map_dfr</span>(files, \(p) frontmatter<span class="sc">::</span><span class="fu">read_front_matter</span>(p)<span class="sc">$</span>data)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste</span>(<span class="fu">interpolate</span>(<span class="st">"- {{ skills$name }}: {{ skills$description }}"</span>),</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        <span class="at">collapse =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>chat <span class="ot">&lt;-</span> <span class="fu">chat_posit</span>(</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">system_prompt =</span> <span class="fu">interpolate</span>(<span class="st">"</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="st">    You are a coding agent for the Last Blockbuster in Bend, Oregon.</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="st">    Read a skill with the read_skill tool before you do the job it describes.</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="st">    ## Available skills</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="st">    {{ list_skills(skills_dir) }}</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="st">  "</span>)</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>chat<span class="sc">$</span><span class="fu">register_tool</span>(tool_read_skill)</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>chat<span class="sc">$</span><span class="fu">register_tool</span>(tool_read_file)</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>chat<span class="sc">$</span><span class="fu">register_tool</span>(tool_write_file)</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>chat<span class="sc">$</span><span class="fu">register_tool</span>(tool_list_files)</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>chat<span class="sc">$</span><span class="fu">register_tool</span>(tool_edit_file)</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>chat<span class="sc">$</span><span class="fu">chat</span>(<span class="fu">paste</span>(</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Draft renewal letters for the top three members on lapsed.csv."</span>,</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Save one file for each member in letters/drafts/."</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>chat   <span class="co"># 开盖检查：动笔前有没有先调用 read_skill("renewal-letters")？</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>关键观察：<code>list_skills()</code> 把每个 skill 压成 <code>- name: description</code> 一行拼进 system prompt（这就是「目录」）；打印 <code>chat</code> 可见完整工具调用轨迹—— 「先读 skill 再干活」本身就是验收对象；关键指令在 system prompt 与工具描述 里双保险出现，是刻意为之。</p>
+</section>
+<section id="多技能项目布局" class="level2">
+<h2 class="anchored" data-anchor-id="多技能项目布局">4. 多技能项目布局</h2>
+<p>店里的活不止写信。<code>22_skills-2</code> 的 <code>skills/</code> 里并排放着四个工种：</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>skill</th>
+<th>一句话职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>renewal-letters</code></td>
+<td>给流失会员写续约信</td>
+</tr>
+<tr class="even">
+<td><code>lapsed-audit</code></td>
+<td>判定谁算流失、维护挽回名单</td>
+</tr>
+<tr class="odd">
+<td><code>tape-tracking</code></td>
+<td>追未还录像带、写提醒</td>
+</tr>
+<tr class="even">
+<td><code>social-media-voice</code></td>
+<td>用店的声音写社媒帖子</td>
+</tr>
+</tbody>
+</table>
+<p>布局两层：<strong>项目内 <code>skills/</code></strong> 跟着仓库走，适合业务专属工种（上面四个都是）， 工作坊每个练习目录自带一份、互不污染；<strong>仓库/用户级 <code>.agents/skills/</code></strong> 会被 Posit Assistant 自动发现，适合跨项目习惯（<code>unslop</code> 去 AI 腔、审作业）。</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Check In：只读 description，预测路由
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>不运行任何代码，只凭 §4 表格里的四个 description，预测下列请求各触发哪个 skill：</p>
+<ol type="1">
+<li>「统计现在还有哪些录像带没还，列个清单」</li>
+<li>「给挽回名单前三位各写一封信」</li>
+<li>「把上周的归还小高峰发个帖子庆祝」</li>
+<li>「会员问自己为什么被标记成 lapsed，去查记录」</li>
+</ol>
+<p>然后真的跑起来验证：若 2 触发了 <code>lapsed-audit</code>，哪个 description 没把边界写清？ （改编自 llms 工作坊 <code>22_skills-2</code>）</p>
+</div>
+</div>
+</section>
+<section id="测试-skillagent-真的照做了吗" class="level2">
+<h2 class="anchored" data-anchor-id="测试-skillagent-真的照做了吗">5. 测试 skill：agent 真的照做了吗</h2>
+<p>skill 是写给「聪明但不了解你上下文的新同事」的说明书，测试对象是<strong>说明书</strong> 而不是模型。<code>22_skills-2</code> 给出四问体检（对着 <code>renewal-letters</code>）：</p>
+<ol type="1">
+<li><strong>只读 description</strong>：若 agent 只看这一句就要选 skill，它知道该干什么吗？</li>
+<li><strong>正文前两句</strong>：agent 什么时候才读到它们？时机对不对？</li>
+<li><strong>正文对照店里文件</strong>：哪些内容别处已有？重复之处将来会漂移成两个版本</li>
+<li><strong>流程段</strong>：每一步都可执行吗？哪里留了解释空间？</li>
+</ol>
+<p>体检后改稿，再跑真实任务，打印 <code>chat</code> 查三件事：是否先 <code>read_skill</code>、是否遵守 产物路径约定（<code>letters/drafts/&lt;member-name&gt;.md</code>）、是否越权碰 <code>rentals.csv</code> 这类只读导出。</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">警告</span>高频错误：测一次就收工
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>skill 行为有随机性。至少「3 个边界请求 × 新会话」复测：本工种的、邻座的、 含糊的各一。含糊请求路由到哪，取决于「不用」那半句写得够不够硬。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">注意</span>Just Our Opinion
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>skill 的单位是<strong>工种</strong>，不是提示词片段。判断法：删掉这份 SKILL.md 后，你得把 正文整段粘进对话框才能开工，它是真工种；模型照常干活的，只是装饰。</p>
+</div>
+</div>
+</div>
+</section>
+<section id="何时不该做-skill" class="level2">
+<h2 class="anchored" data-anchor-id="何时不该做-skill">6. 何时不该做 skill</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>信号</th>
+<th>该用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>这辈子只做一次</td>
+<td>普通对话，写完即弃</td>
+</tr>
+<tr class="even">
+<td>是一个<strong>动作</strong>（读文件、查数据库）</td>
+<td>tool（4.3）</td>
+</tr>
+<tr class="odd">
+<td>每个任务都需要、且只有几行</td>
+<td>system prompt</td>
+</tr>
+<tr class="even">
+<td>换任务会重复、有流程有禁忌的<strong>工种</strong></td>
+<td>skill</td>
+</tr>
+</tbody>
+</table>
+<p>反向信号：description 比正文还长（没有可打包的知识）；两个 skill 抢同一批 请求（先合并或划界）；正文与项目文件大量重复（知识放文件里，skill 只写 「怎么用」——<code>lapsed-audit</code> 是范本：定义、顺序、禁区在正文，数据全在 CSV）。</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Practice Exercise 1（copy 档）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>照 §2 的解剖复刻一个你领域的 skill：建 <code>skills/&lt;your-job&gt;/SKILL.md</code>， frontmatter 写清「何时用/何时不用」，正文含语气、产物路径、逐条要素、 分叉规则、至少两条禁止事项。交文件，不写代码。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Practice Exercise 2（adapt 档）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>把 §3 的接线代码适配到你的项目：技能目录里放<strong>两个</strong>边界相邻的 skill， 跑 Check In 的四个请求。要求：不许把 skill 正文粘进对话框； 报告每个请求的路由结果与 <code>chat</code> 里的工具调用顺序。 （改编自 llms 工作坊 <code>21_skills-1</code> / <code>22_skills-2</code>）</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">重要</span>Practice Exercise 3（create 档 · 禁 AI 环节）
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>第一轮（全程禁用 AI）</strong>：从你的真实工作流挑一个重复工种，写它的 SKILL.md 初稿，再写 5 个边界请求（2 本工种、2 邻座、1 含糊）。 <strong>第二轮（开放 AI）</strong>：把 SKILL.md 贴给助手，只问： 「给出三个会让 agent 误用或漏用这个 skill 的请求，并指出是 description 还是正文的问题。」修稿后实测。记录 AI 找到的、你没预料的那个。</p>
+</div>
+</div>
+</section>
+<section id="capstone-压轴项目" class="level2">
+<h2 class="anchored" data-anchor-id="capstone-压轴项目">Capstone · 压轴项目</h2>
+<p><strong>任务</strong>：「技能库 1.0」——为你的领域建三技能以上的 <code>skills/</code> 目录 + 最小 agent 接线（<code>list_skills()</code> + <code>read_skill</code> 工具 + 文件工具），交付路由测试 报告：≥9 个边界请求（每对技能间至少一个含糊请求）的预测 vs 实际路由表， 加正文遵守抽查记录。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>达到</th>
+<th>良好</th>
+<th>卓越</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>skill 质量</td>
+<td>三份 SKILL.md 结构完整</td>
+<td>description 边界互斥、无抢活</td>
+<td>正文零重复、知识放文件不放 prose</td>
+</tr>
+<tr class="even">
+<td>工程性</td>
+<td>接线代码能跑</td>
+<td>目录自动生成、工具描述与 system prompt 一致</td>
+<td>新增 skill 零改代码即被目录收录</td>
+</tr>
+<tr class="odd">
+<td>测试协议</td>
+<td>跑通一批请求</td>
+<td>预测先于运行写下</td>
+<td>新会话复测并报告路由不一致率</td>
+</tr>
+<tr class="even">
+<td>判断力</td>
+<td>完成三个 skill</td>
+<td>能指出哪份该合并</td>
+<td>报告里含一个「决定不做 skill」的案例及理由</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sources-来源映射" class="level2">
+<h2 class="anchored" data-anchor-id="sources-来源映射">SOURCES · 来源映射</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>讲义节</th>
+<th>素材</th>
+<th>性质</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>§1–§3 概念、接线代码、Blockbuster 情境</td>
+<td>posit::conf(2026) llms <code>_exercises/21_skills-1</code> 及 <code>.agents/skills/</code>（Garrick Aden-Buie, Sara Altman · CC-BY-SA 4.0）</td>
+<td>改编</td>
+</tr>
+<tr class="even">
+<td>§4–§5 四技能布局、四问体检</td>
+<td>llms <code>_exercises/22_skills-2</code>（含 <code>skills/*/SKILL.md</code> 原文）</td>
+<td>改编/引用</td>
+</tr>
+<tr class="odd">
+<td>三层对照表、反向信号、练习改造、capstone、rubric</td>
+<td>本项目</td>
+<td>原创</td>
+</tr>
+</tbody>
+</table>
+<p>本章以 CC-BY-SA 4.0 发布。</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "已复制");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "已复制");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/yanmingyu92\.github\.io\/posit-conf-2026-bilingual\/book\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"可滚动的代码","output":"可滚动的输出"};
+  </script>
+<nav class="page-navigation" aria-label="页面">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/43-agents.html" class="pagination-link" aria-label="4.3 智能体与工具调用 · Agents and Tool Calling">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">4.3 智能体与工具调用 · Agents and Tool Calling</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/45-rag-mcp.html" class="pagination-link" aria-label="4.5 RAG 与 MCP · Retrieval and Tool Protocols">
+        <span class="nav-page-text"><span class="chapter-title">4.5 RAG 与 MCP · Retrieval and Tool Protocols</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>作者：<a href="https://jaimeyan.com">Jaime Yan</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
